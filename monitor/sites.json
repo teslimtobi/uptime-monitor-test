@@ -1,0 +1,5 @@
+[
+  { "name": "Example test site", "url": "https://example.com" },
+  { "name": "httpbin OK (test)", "url": "https://httpbin.org/status/200" },
+  { "name": "Simulated outage (test)", "url": "https://httpbin.org/status/503" }
+]
