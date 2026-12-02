@@ -69,14 +69,29 @@ def alert_teams(failures):
         print(f"Teams alert sent (status {response.status}).")
 
 
+def write_summary(results):
+    """Show a results table on the GitHub run's Summary page."""
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_file:
+        return
+    lines = ["## Uptime check results", "", "| Site | Address | Result | Details |", "| --- | --- | --- | --- |"]
+    for site, ok, detail in results:
+        lines.append(f"| {site['name']} | {site['url']} | {'UP' if ok else 'DOWN'} | {detail} |")
+    with open(summary_file, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
     sites = json.loads(SITES_FILE.read_text())
     failures = []
+    results = []
     for site in sites:
         ok, detail = check(site)
         print(f"{'UP  ' if ok else 'DOWN'} {site['name']}: {detail}")
+        results.append((site, ok, detail))
         if not ok:
             failures.append((site, detail))
+    write_summary(results)
     if failures:
         alert_teams(failures)
         sys.exit(1)  # marks the GitHub run as failed, so it's easy to spot
